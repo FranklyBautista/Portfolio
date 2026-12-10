@@ -1,0 +1,14 @@
+---
+import type { GetStaticPaths } from "astro";
+import CaseStudy from "../../../components/CaseStudy.astro";
+import { getProjects, slugOf } from "../../../lib/projects";
+
+export const getStaticPaths = (async () => {
+  const entries = await getProjects("es");
+  return entries.map((entry) => ({ params: { slug: slugOf(entry) }, props: { entry } }));
+}) satisfies GetStaticPaths;
+
+const { entry } = Astro.props;
+---
+
+<CaseStudy entry={entry} lang="es" />
