@@ -1,0 +1,128 @@
+---
+import Base from "../layouts/Base.astro";
+import ProjectCard from "./ProjectCard.astro";
+import { useTranslations, type Lang } from "../i18n/ui";
+import { getProjects } from "../lib/projects";
+import { experience, otherProjects, site, skills } from "../site";
+
+interface Props {
+  lang: Lang;
+}
+
+const { lang } = Astro.props;
+const t = useTranslations(lang);
+const projects = await getProjects(lang);
+const featured = projects.filter((p) => p.data.section === "featured");
+const data = projects.filter((p) => p.data.section === "data");
+const cv = site.cv[lang];
+---
+
+<Base lang={lang} alternates={{ en: "/", es: "/es/" }}>
+  <section class="hero container">
+    <p class="eyebrow mono">{t("hero.hello")}</p>
+    <h1>{site.name}</h1>
+    <p class="role">{t("hero.role")}</p>
+    <p class="tagline">{t("hero.tagline")}</p>
+    <div class="actions">
+      <a class="btn btn-primary" href="#projects">{t("hero.cta")}</a>
+      {cv && <a class="btn" href={cv} download>{t("hero.cv")}</a>}
+      <a class="btn" href={site.github} target="_blank" rel="noopener">GitHub</a>
+      <a class="btn" href={site.linkedin} target="_blank" rel="noopener">LinkedIn</a>
+      <a class="btn" href={`mailto:${site.email}`}>Email</a>
+    </div>
+    <p class="location">{t("hero.location")}</p>
+  </section>
+
+  <section id="projects" class="section container">
+    <h2>{t("section.featured")}</h2>
+    {featured.map((entry) => <ProjectCard entry={entry} lang={lang} />)}
+  </section>
+
+  {
+    data.length > 0 && (
+      <section id="data" class="section container">
+        <h2>{t("section.data")}</h2>
+        {data.map((entry) => <ProjectCard entry={entry} lang={lang} />)}
+      </section>
+    )
+  }
+
+  <section id="other" class="section container">
+    <h2>{t("section.other")}</h2>
+    <div class="other-grid">
+      {
+        otherProjects.map((project) => (
+          <article class="other-project">
+            <h3>
+              {project.repo ? (
+                <a href={project.repo} target="_blank" rel="noopener">{project.name}</a>
+              ) : (
+                project.name
+              )}
+              {project.inProgress && <span class="pill">{t("project.inProgress")}</span>}
+            </h3>
+            <p>{project.description[lang]}</p>
+            <ul class="tags" aria-label={t("project.stack")}>
+              {project.stack.map((item) => <li>{item}</li>)}
+            </ul>
+          </article>
+        ))
+      }
+    </div>
+  </section>
+
+  <section id="experience" class="section container">
+    <h2>{t("section.experience")}</h2>
+    <div class="about-grid">
+      <ol class="timeline">
+        {
+          experience.map((item) => (
+            <li>
+              <h3>
+                {item.title[lang]} <span class="subtitle">· {item.org}</span>
+              </h3>
+              <p class="mono meta">{item.meta[lang]}</p>
+              <p>{item.description[lang]}</p>
+            </li>
+          ))
+        }
+      </ol>
+      <div id="skills" class="skills">
+        <h3>{t("section.skills")}</h3>
+        <dl>
+          {
+            skills.map((group) => (
+              <div>
+                <dt>{group.label[lang]}</dt>
+                <dd>{typeof group.items === "string" ? group.items : group.items[lang]}</dd>
+              </div>
+            ))
+          }
+        </dl>
+      </div>
+    </div>
+  </section>
+
+  <section id="contact" class="section container">
+    <h2>{t("section.contact")}</h2>
+    <p class="contact-intro">{t("contact.intro")}</p>
+    <ul class="contact-list">
+      <li>
+        <span class="mono">{t("contact.email")}</span>
+        <a href={`mailto:${site.email}`}>{site.email}</a>
+      </li>
+      <li>
+        <span class="mono">LinkedIn</span>
+        <a href={site.linkedin} target="_blank" rel="noopener">{site.linkedin.replace(/^https:\/\/www\./, "").replace(/\/$/, "")}</a>
+      </li>
+      <li>
+        <span class="mono">GitHub</span>
+        <a href={site.github} target="_blank" rel="noopener">{site.github.replace(/^https:\/\//, "")}</a>
+      </li>
+      <li>
+        <span class="mono">{t("contact.location")}</span>
+        <span>{t("contact.locationText")}</span>
+      </li>
+    </ul>
+  </section>
+</Base>

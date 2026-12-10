@@ -1,0 +1,83 @@
+---
+import "../styles/global.css";
+import { languages, localizedPath, useTranslations, type Lang } from "../i18n/ui";
+import { site } from "../site";
+
+interface Props {
+  lang: Lang;
+  /** Path of this same page in each language, e.g. { en: "/projects/x", es: "/es/projects/x" }. */
+  alternates: Record<Lang, string>;
+  title?: string;
+  description?: string;
+}
+
+const { lang, alternates, title, description } = Astro.props;
+const t = useTranslations(lang);
+const pageTitle = title ? `${title} · ${site.name}` : t("meta.title");
+const pageDescription = description ?? t("meta.description");
+const home = localizedPath(lang);
+const langCodes = Object.keys(languages) as Lang[];
+---
+
+<!doctype html>
+<html lang={lang}>
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>{pageTitle}</title>
+    <meta name="description" content={pageDescription} />
+    <meta property="og:title" content={pageTitle} />
+    <meta property="og:description" content={pageDescription} />
+    <meta property="og:type" content="website" />
+    <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
+    {
+      Astro.site &&
+        langCodes.map((code) => (
+          <link rel="alternate" hreflang={code} href={new URL(alternates[code], Astro.site).href} />
+        ))
+    }
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@500&display=swap"
+      rel="stylesheet"
+    />
+  </head>
+  <body>
+    <a class="skip-link" href="#main">{t("skip")}</a>
+
+    <header class="site-header">
+      <nav class="nav container" aria-label={t("nav.label")}>
+        <a class="brand" href={home}>FB<span>.</span></a>
+        <ul class="nav-links">
+          <li><a href={`${home}#projects`}>{t("nav.projects")}</a></li>
+          <li><a href={`${home}#experience`}>{t("nav.experience")}</a></li>
+          <li><a href={`${home}#contact`}>{t("nav.contact")}</a></li>
+        </ul>
+        <div class="lang-switch" role="group" aria-label={t("lang.label")}>
+          {
+            langCodes.map((code) => (
+              <a
+                href={alternates[code]}
+                hreflang={code}
+                lang={code}
+                aria-current={code === lang ? "true" : undefined}
+                title={languages[code]}
+              >
+                {code.toUpperCase()}
+              </a>
+            ))
+          }
+        </div>
+      </nav>
+    </header>
+
+    <main id="main">
+      <slot />
+    </main>
+
+    <footer class="site-footer">
+      <div class="container">© {new Date().getFullYear()} {site.name}</div>
+    </footer>
+  </body>
+</html>
